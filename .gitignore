@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.DS_Store
+.claude/
+paper-plane.ico

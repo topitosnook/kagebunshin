@@ -1,0 +1,43 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install pyinstaller keyring Pillow
+
+      - name: Convert PNG to ICO
+        run: >
+          python -c "from PIL import Image;
+          img = Image.open('paper-plane.png').convert('RGBA');
+          img.save('paper-plane.ico', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+
+      - name: Build exe
+        run: >
+          pyinstaller
+          --onefile
+          --noconsole
+          --name "EnviadorDeMails"
+          --icon "paper-plane.ico"
+          --add-data "paper-plane.png;."
+          --hidden-import "keyring.backends.Windows"
+          server.py
+
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EnviadorDeMails-Windows
+          path: dist/EnviadorDeMails.exe
+          if-no-files-found: error
